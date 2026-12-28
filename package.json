@@ -87,7 +87,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jest-jasmine2": "^30.5.2",
-    "neostandard": "^0.13.0",
+    "neostandard": "^0.14.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "rimraf": "^6.1.3",
