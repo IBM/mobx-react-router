@@ -5,3 +5,17 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+    # These packages only work when they are upgraded together
+    groups:
+      babel:
+        patterns:
+          - '@babel/*'
+      jest:
+        patterns:
+          - 'jest'
+          - 'jest-*'
+          - 'babel-jest'
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
