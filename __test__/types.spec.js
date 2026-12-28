@@ -1,31 +1,22 @@
 import path from 'path';
-import * as ts from 'typescript';
+import { spawnSync } from 'child_process';
 
-beforeEach(() => {
-  jasmine.addMatchers({
-    toBeEmpty: () => ({
-      compare: (actual, expected) => ({
-        pass: actual.length === 0,
-        message: () => 'Expected empty, but found ' + JSON.stringify(actual, null, 2)
-      })
-    })
-  });
-});
+const tsc = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin/tsc');
 
 describe('types', () => {
   it('can diagnose types without errors', () => {
-    const files = [path.join(__dirname, '/types-test')];
-    const options = {
-      noEmit: true,
-      jsx: ts.JsxEmit.React,
-      target: ts.ScriptTarget.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler
-    };
-    const program = ts.createProgram(files, options);
-    const diagnosticErrors = ts.getPreEmitDiagnostics(program)
-      .filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
-      .map((diagnostic) => diagnostic.messageText);
+    const { status, stdout, stderr } = spawnSync(process.execPath, [
+      tsc,
+      '--ignoreConfig',
+      '--noEmit',
+      '--jsx', 'react',
+      '--target', 'esnext',
+      '--module', 'esnext',
+      '--moduleResolution', 'bundler',
+      path.join(__dirname, 'types-test.tsx')
+    ], { encoding: 'utf8' });
 
-    expect(diagnosticErrors).toBeEmpty();
+    expect(stdout + stderr).toBe('');
+    expect(status).toBe(0);
   });
 });
