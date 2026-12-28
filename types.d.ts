@@ -1,4 +1,4 @@
-// Type definitions for mobx-react-router 6.0
+// Type definitions for mobx-react-router 7.0
 // Project: https://github.com/IBM/mobx-react-router
 
 import { Action, History, Location } from 'history';
