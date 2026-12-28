@@ -42,7 +42,7 @@ const umdConfig = {
   externals: [
     {
       mobx: {
-        root: 'Mobx',
+        root: 'mobx',
         commonjs2: 'mobx',
         commonjs: 'mobx',
         amd: 'mobx'
@@ -67,7 +67,7 @@ const esmConfig = {
   experiments: { outputModule: true },
   output: {
     path: path.resolve(__dirname, 'dist'),
-    filename: 'mobx-react-router.esm.js',
+    filename: 'mobx-react-router.mjs',
     library: { type: 'module' }
   },
   optimization: { minimize: false },

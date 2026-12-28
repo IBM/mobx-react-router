@@ -1,7 +1,7 @@
 // Type definitions for mobx-react-router 6.0
 // Project: https://github.com/IBM/mobx-react-router
 
-import { History, Location, Listener } from 'history';
+import { Action, History, Location } from 'history';
 import * as React from 'react'
 
 declare namespace MobxReactRouter {
@@ -9,7 +9,7 @@ declare namespace MobxReactRouter {
   type UnregisterCallback = () => void
 
   export interface SynchronizedHistory extends History {
-    subscribe: (listener: Listener) => UnregisterCallback;
+    subscribe: (listener: (location: Location, action: Action) => void) => UnregisterCallback;
     unsubscribe?: UnregisterCallback;
   }
 

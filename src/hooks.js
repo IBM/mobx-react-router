@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useCallback, useSyncExternalStore } from 'react';
 import { reaction } from 'mobx';
 
 export const RouterStoreContext = createContext(null);
@@ -13,12 +13,11 @@ export const useRouterStore = () => {
 
 export const useLocation = () => {
   const store = useRouterStore();
-  const [location, setLocation] = useState(() => store.location);
+  const subscribe = useCallback(
+    (onChange) => reaction(() => store.location, onChange),
+    [store]
+  );
+  const getLocation = () => store.location;
 
-  useEffect(() => reaction(
-    () => store.location,
-    setLocation
-  ), [store]);
-
-  return location;
+  return useSyncExternalStore(subscribe, getLocation, getLocation);
 };

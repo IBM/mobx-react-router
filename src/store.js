@@ -6,7 +6,9 @@ export class RouterStore {
   history = null;
 
   constructor () {
-    makeAutoObservable(this, undefined, { autoBind: true });
+    // deep: false keeps location and history as they are: by default, MobX would
+    // replace them with observable copies
+    makeAutoObservable(this, undefined, { autoBind: true, deep: false });
   }
 
   _updateLocation (newState) {
