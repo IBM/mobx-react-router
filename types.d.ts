@@ -3,6 +3,7 @@
 
 import { Action, History, Location } from 'history';
 import * as React from 'react'
+import { ParamParseKey, Params } from 'react-router';
 
 declare namespace MobxReactRouter {
 
@@ -16,6 +17,8 @@ declare namespace MobxReactRouter {
   export class RouterStore {
     history: History;
     location: Location;
+    readonly searchParams: URLSearchParams;
+    getParams<Path extends string>(pattern: Path): Params<ParamParseKey<Path>> | null;
   }
 
   export interface RouterStore extends Pick<History, 'push' | 'replace' | 'go' | 'back' | 'forward'> { }
@@ -26,6 +29,14 @@ declare namespace MobxReactRouter {
   export const RouterStoreProvider: React.Provider<RouterStore | null>;
   export function useRouterStore(): RouterStore;
   export function useLocation(): Location;
+
+  export interface SyncedRouterProps {
+    store: RouterStore;
+    basename?: string;
+    children?: React.ReactNode;
+  }
+
+  export function SyncedRouter(props: SyncedRouterProps): React.ReactElement;
 
 }
 

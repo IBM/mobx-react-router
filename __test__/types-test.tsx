@@ -1,7 +1,7 @@
 // This contains sample code which tests the typings. This code does not run, but it is type-checked
 import { Router } from 'react-router';
 import { History, Location, createBrowserHistory, createMemoryHistory } from 'history';
-import { RouterStore, SynchronizedHistory, syncHistoryWithStore } from '../';
+import { RouterStore, SyncedRouter, SynchronizedHistory, syncHistoryWithStore } from '../';
 
 import * as React from 'react';
 
@@ -47,4 +47,14 @@ const history: SynchronizedHistory = syncHistoryWithStore(browserHistory, router
   routerStore.forward();
   routerStore.replace('path/to/replace');
   routerStore.replace(pathname, state);
+}
+
+{
+  { <SyncedRouter store={routerStore} /> }
+  { <SyncedRouter store={routerStore} basename="/app"><p>Page</p></SyncedRouter> }
+
+  const id: string | undefined = routerStore.getParams('/users/:id')?.id;
+  // @ts-expect-error: the pattern has no such param
+  routerStore.getParams('/users/:id')?.name;
+  const tab: string | null = routerStore.searchParams.get('tab');
 }

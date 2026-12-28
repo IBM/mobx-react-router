@@ -52,6 +52,12 @@ const umdConfig = {
         commonjs2: 'react',
         commonjs: 'react',
         amd: 'react'
+      },
+      'react-router': {
+        root: 'ReactRouter',
+        commonjs2: 'react-router',
+        commonjs: 'react-router',
+        amd: 'react-router'
       }
     }
   ],
@@ -71,7 +77,7 @@ const esmConfig = {
     library: { type: 'module' }
   },
   optimization: { minimize: false },
-  externals: ['mobx', 'react'],
+  externals: ['mobx', 'react', 'react-router'],
   module: { rules: [babelRule] },
   resolve: { extensions: ['.js'] },
   plugins: [definePlugin]

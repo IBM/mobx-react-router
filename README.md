@@ -20,6 +20,7 @@ Very much inspired by (and copied from) [react-router-redux](https://github.com/
 - 📝 Full TypeScript support included
 - ⚡ Compatible with React Router v6 and v7
 - 🪝 React hooks to read the location and navigate
+- 🧭 Route params and query string available from the store
 
 ## Why Use This?
 
@@ -44,6 +45,7 @@ If you're using MobX for state management in your React application, `mobx-react
 - [API](#api)
   - [RouterStore](#routerstore)
   - [syncHistoryWithStore](#synchistorywithstorehistory-store)
+  - [SyncedRouter](#syncedrouter)
   - [React hooks](#react-hooks)
 
 ## Installation
@@ -83,25 +85,16 @@ console.log(routingStore.location.pathname); // "/users"
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserHistory } from 'history';
-import { observer } from 'mobx-react';
-import { Router } from 'react-router';
-import { RouterStore, RouterStoreProvider, syncHistoryWithStore } from '@ibm/mobx-react-router';
+import { RouterStore, SyncedRouter, syncHistoryWithStore } from '@ibm/mobx-react-router';
 import App from './App';
 
 const routingStore = new RouterStore();
-const history = syncHistoryWithStore(createBrowserHistory(), routingStore);
-
-// observer() is required: it re-renders <Router> when the location changes
-const SyncedRouter = observer(() => (
-  <Router location={routingStore.location} navigator={history}>
-    <App />
-  </Router>
-));
+syncHistoryWithStore(createBrowserHistory(), routingStore);
 
 createRoot(document.getElementById('root')).render(
-  <RouterStoreProvider value={routingStore}>
-    <SyncedRouter />
-  </RouterStoreProvider>
+  <SyncedRouter store={routingStore}>
+    <App />
+  </SyncedRouter>
 );
 ```
 
@@ -140,8 +133,9 @@ Replace `createBrowserHistory` with `createHashHistory` in the example above to 
 
 **The URL changes, but the page doesn't**
 
-Make sure that the component that renders `<Router>` is wrapped in `observer`, as in the example above. Otherwise it doesn't
-re-render when `routingStore.location` changes, and React Router stays on the previous route.
+Use [`<SyncedRouter>`](#syncedrouter) rather than React Router's own `<Router>`. If you do render `<Router>` yourself, wrap the
+component that renders it in `observer`. Otherwise it doesn't re-render when `routingStore.location` changes, and React Router
+stays on the previous route.
 
 The same applies to any component that reads `routingStore.location` directly. Components that use the
 [`useLocation`](#react-hooks) hook don't need `observer`.
@@ -164,6 +158,12 @@ A **router store** instance has the following properties:
   - `hash` - The URL hash fragment
   - `state` - Location-specific state
   - `key` - Unique identifier for this location
+
+- **`searchParams`** (*observable*) - The parsed query string, as a [`URLSearchParams`](https://developer.mozilla.org/docs/Web/API/URLSearchParams) object. Changing it doesn't navigate: use `push` or `replace` for that
+  ```js
+  // At /users?page=2
+  routingStore.searchParams.get('page'); // "2"
+  ```
 
 - **`history`** - Raw [history API](https://github.com/mjackson/history#properties) object for advanced usage
 
@@ -196,6 +196,17 @@ The store provides the following [history navigation methods](https://github.com
   ```js
   routingStore.forward();
   ```
+
+It also has a method to read the route params:
+
+- **`getParams(pattern: string)`** (*observable*) - Matches the current pathname against a route pattern, and returns its params, or `null` if it doesn't match
+  ```js
+  // At /users/123
+  routingStore.getParams('/users/:id'); // { id: "123" }
+  routingStore.getParams('/posts/:id'); // null
+  ```
+
+  The pattern has to match the full pathname: add `/*` at the end to match the start only. If you use a `basename`, include it in the pattern.
 
 ### syncHistoryWithStore(history, store)
 
@@ -232,9 +243,22 @@ An *enhanced* history object with the following **additional methods**:
   // Store no longer updates when history changes
   ```
 
+### SyncedRouter
+
+Renders React Router's `<Router>` and keeps it in sync with the store. It also provides the store to the [hooks](#react-hooks).
+
+```js
+<SyncedRouter store={routingStore}>
+  <App />
+</SyncedRouter>
+```
+
+- **`store`** - A `RouterStore` that was passed to `syncHistoryWithStore`
+- **`basename`** (*optional*) - The base URL of the app, as in React Router
+
 ### React hooks
 
-The hooks need a `RouterStoreProvider` above them in the component tree:
+The hooks work inside `<SyncedRouter>`. If you don't use it, add a `RouterStoreProvider` above them in the component tree:
 
 ```js
 <RouterStoreProvider value={routingStore}>
