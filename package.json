@@ -3,8 +3,9 @@
   "version": "6.1.3",
   "description": "Keep your MobX state in sync with react-router",
   "main": "dist/mobx-react-router.js",
-  "module": "dist/mobx-react-router.js",
+  "module": "dist/mobx-react-router.mjs",
   "types": "./types.d.ts",
+  "sideEffects": false,
   "publishConfig": {
     "access": "public"
   },
@@ -16,14 +17,22 @@
     "build:minified": "cross-env NODE_ENV=production MINIFY=true webpack --progress",
     "build:unminified": "cross-env NODE_ENV=production webpack --progress",
     "build": "npm run build:minified && npm run build:unminified",
-    "prepublish": "npm run clean && npm run lint && npm run test && npm run build"
+    "test:dist": "node __test__/dist.mjs",
+    "prepack": "npm run clean && npm run build",
+    "prepublishOnly": "npm test"
   },
   "exports": {
     ".": {
-      "import": "./dist/mobx-react-router.esm.js",
-      "require": "./dist/mobx-react-router.js",
-      "types": "./types.d.ts"
-    }
+      "import": {
+        "types": "./types.d.mts",
+        "default": "./dist/mobx-react-router.mjs"
+      },
+      "require": {
+        "types": "./types.d.ts",
+        "default": "./dist/mobx-react-router.js"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "jest": {
     "collectCoverage": true,
@@ -38,6 +47,7 @@
     "LICENSE",
     "package.json",
     "README.md",
+    "types.d.mts",
     "types.d.ts"
   ],
   "repository": {
@@ -88,7 +98,8 @@
     "webpack-cli": "^7.0.2"
   },
   "peerDependencies": {
-    "mobx": "^6.3.2",
+    "history": "^5.0.0",
+    "mobx": "^6.3.2 || ^7.0.0",
     "react": "^18.0.0 || ^19.0.0",
     "react-router": "^6.14.2 || ^7.0.1"
   },
