@@ -1,4 +1,5 @@
 import { createMemoryHistory } from 'history';
+import { autorun } from 'mobx';
 import { RouterStore, syncHistoryWithStore } from '../index';
 
 let history, memoryHistory, routerStore;
@@ -69,6 +70,36 @@ describe('syncing', () => {
       hash: '#mango'
     });
   });
+
+  it('exposes the original history object', () => {
+    expect(routerStore.history).toBe(memoryHistory);
+  });
+
+  it('keeps store.history up to date while it is observed', () => {
+    const dispose = autorun(() => routerStore.history.location);
+    history.push('/url-1');
+    expect(routerStore.history.location.pathname).toBe('/url-1');
+    dispose();
+  });
+
+  it('keeps the location state as it was passed', () => {
+    const state = { user: { id: 1 } };
+    history.push('/url-1', state);
+    expect(routerStore.location.state).toBe(state);
+  });
+
+  it('calls subscribe listeners with the location and the action', () => {
+    const listener = jest.fn();
+    const unsubscribe = history.subscribe(listener);
+    history.push('/url-1');
+    unsubscribe();
+
+    expect(listener.mock.calls.map(([location, action]) => [location.pathname, action])).toEqual([
+      ['/', 'POP'],
+      ['/url-1', 'PUSH']
+    ]);
+  });
+
   it('provides subscribe and unsubscribe functions', () => {
     expect(history.subscribe).not.toBeUndefined();
     expect(history.unsubscribe).not.toBeUndefined();
