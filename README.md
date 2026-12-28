@@ -18,8 +18,8 @@ Very much inspired by (and copied from) [react-router-redux](https://github.com/
 - 📦 Observable router location for automatic component re-renders
 - 🎯 Simple API with familiar history methods (push, replace, go, back, forward)
 - 📝 Full TypeScript support included
-- ⚡ Compatible with React Router v6
-- 🪝 Works with both class and functional components
+- ⚡ Compatible with React Router v6 and v7
+- 🪝 React hooks to read the location and navigate
 
 ## Why Use This?
 
@@ -27,22 +27,24 @@ If you're using MobX for state management in your React application, `mobx-react
 
 - **Access routing state in MobX stores** - Use `location.pathname`, `location.search`, etc. in your business logic
 - **Trigger navigation from stores** - Call `push()`, `replace()`, etc. directly from your MobX actions
-- **Automatic re-renders** - Components automatically update when route changes, thanks to MobX observables
+- **Automatic re-renders** - Observer components update when the route changes, thanks to MobX observables
 - **Centralized state** - Keep all application state, including routing, in one place
 
 ## Prerequisites
 
-- **React** 16.8 or higher
-- **MobX** 6.3.2 or higher
-- **React Router** 6.14.2 or higher
+- **React** 18 or 19
+- **MobX** 6.3.2 or higher, or 7
+- **React Router** 6.14.2 or higher, or 7
+- **history** 5
 
-> **Note:** This branch (master) is for use with **react-router v6**. For react-router v5, check the [v5 branch](https://github.com/IBM/mobx-react-router/tree/v5).
+> **Note:** This branch (master) is for use with **react-router v6 and v7**. For react-router v5, check the [v5 branch](https://github.com/IBM/mobx-react-router/tree/v5).
 
 - [Installation](#installation)
 - [Usage](#usage)
 - [API](#api)
   - [RouterStore](#routerstore)
   - [syncHistoryWithStore](#synchistorywithstorehistory-store)
+  - [React hooks](#react-hooks)
 
 ## Installation
 
@@ -55,7 +57,7 @@ npm install --save @ibm/mobx-react-router
 If you haven't installed the peer dependencies yet:
 
 ```bash
-npm install --save mobx mobx-react react-router
+npm install --save history mobx mobx-react react react-dom react-router
 ```
 
 ## Quick Start
@@ -70,8 +72,8 @@ const browserHistory = createBrowserHistory();
 const routingStore = new RouterStore();
 const history = syncHistoryWithStore(browserHistory, routingStore);
 
-// Use routingStore.location in your components
-// Use history with <Router location={routingStore.location} navigator={history}>
+routingStore.push('/users');
+console.log(routingStore.location.pathname); // "/users"
 ```
 
 ## Usage
@@ -79,72 +81,70 @@ const history = syncHistoryWithStore(browserHistory, routingStore);
 `index.js`
 ```js
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { createBrowserHistory } from 'history';
-import { Provider } from 'mobx-react';
-import { RouterStore, syncHistoryWithStore } from '@ibm/mobx-react-router';
+import { observer } from 'mobx-react';
 import { Router } from 'react-router';
+import { RouterStore, RouterStoreProvider, syncHistoryWithStore } from '@ibm/mobx-react-router';
 import App from './App';
 
-const browserHistory = createBrowserHistory();
 const routingStore = new RouterStore();
+const history = syncHistoryWithStore(createBrowserHistory(), routingStore);
 
-const stores = {
-  // Key can be whatever you want
-  routing: routingStore,
-  // ...other stores
-};
+// observer() is required: it re-renders <Router> when the location changes
+const SyncedRouter = observer(() => (
+  <Router location={routingStore.location} navigator={history}>
+    <App />
+  </Router>
+));
 
-const history = syncHistoryWithStore(browserHistory, routingStore);
-
-ReactDOM.render(
-  <Provider {...stores}>
-    <Router location={routingStore.location} navigator={history}>
-      <App />
-    </Router>
-  </Provider>,
-  document.getElementById('root')
+createRoot(document.getElementById('root')).render(
+  <RouterStoreProvider value={routingStore}>
+    <SyncedRouter />
+  </RouterStoreProvider>
 );
 ```
 
 `App.js`
 ```js
-import React, { Component } from 'react';
-import { inject, observer } from 'mobx-react';
+import React from 'react';
+import { Route, Routes } from 'react-router';
+import { useLocation, useRouterStore } from '@ibm/mobx-react-router';
 
-@inject('routing')
-@observer
-export default class App extends Component {
-  render() {
-    const { location, push, back } = this.props.routing;
+export default function App() {
+  const { push, back } = useRouterStore();
+  const location = useLocation();
 
-    return (
-      <div>
-        <span>Current pathname: {location.pathname}</span>
-        <button onClick={() => push('/test')}>Change url</button>
-        <button onClick={() => back()}>Go Back</button>
-      </div>
-    );
-  }
+  return (
+    <div>
+      <span>Current pathname: {location.pathname}</span>
+      <button onClick={() => push('/test')}>Change url</button>
+      <button onClick={() => back()}>Go Back</button>
+
+      <Routes>
+        <Route path="/test" element={<p>Test page</p>} />
+        <Route path="*" element={<p>Home page</p>} />
+      </Routes>
+    </div>
+  );
 }
 ```
 
-Check our live [example](https://stackblitz.com/edit/github-bje76z-uyn64v?file=README.md) with Vite.js.
+You can also see a live [example](https://stackblitz.com/edit/github-bje76z-uyn64v?file=README.md) with Vite.js.
 
 ### HashRouter
 
-You can replace `history/createBrowserHistory` with `history/createHashHistory` in the example above to use hash routes instead of HTML5 routing.
+Replace `createBrowserHistory` with `createHashHistory` in the example above to use hash routes instead of HTML5 routing. Both come from the `history` package.
 
 ## Troubleshooting
 
-**Routes not updating correctly when URL changes**
+**The URL changes, but the page doesn't**
 
-There is a known issue with React Router 4 and MobX (and Redux) where "blocker" components like those
-created by `@observer` (and `@connect` in Redux) block react router updates from propagating down the
-component tree.
+Make sure that the component that renders `<Router>` is wrapped in `observer`, as in the example above. Otherwise it doesn't
+re-render when `routingStore.location` changes, and React Router stays on the previous route.
 
-To fix problems like this, try wrapping components which are being "blocked" with React Router's `withRouter` higher
-order component should help, depending on the case.
+The same applies to any component that reads `routingStore.location` directly. Components that use the
+[`useLocation`](#react-hooks) hook don't need `observer`.
 
 ## API
 
@@ -231,6 +231,23 @@ An *enhanced* history object with the following **additional methods**:
   history.unsubscribe();
   // Store no longer updates when history changes
   ```
+
+### React hooks
+
+The hooks need a `RouterStoreProvider` above them in the component tree:
+
+```js
+<RouterStoreProvider value={routingStore}>
+  <App />
+</RouterStoreProvider>
+```
+
+- **`useRouterStore()`** - Returns the `RouterStore` from the provider. Throws an error if there is no provider.
+- **`useLocation()`** - Returns the current location, and re-renders the component when it changes. The component doesn't need to be an `observer`.
+
+  React Router also exports a `useLocation` hook, so check which one you import.
+
+Class components can read the store with `static contextType = RouterStoreContext`.
 
 ## Contributing
 
