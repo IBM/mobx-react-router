@@ -21,3 +21,20 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run test:dist
+
+  # syncRouterWithStore uses private methods of React Router, so check the supported versions
+  react-router:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [6.14.2, 6, 7.0.1, 7]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save react-router@${{ matrix.version }}
+      # The typings are only checked with the version of the lockfile
+      - run: npx jest --testPathIgnorePatterns types.spec.js

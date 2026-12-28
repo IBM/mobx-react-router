@@ -3,7 +3,7 @@
 
 import { Action, History, Location } from 'history';
 import * as React from 'react'
-import { ParamParseKey, Params } from 'react-router';
+import { ParamParseKey, Params, createMemoryRouter } from 'react-router';
 
 declare namespace MobxReactRouter {
 
@@ -15,6 +15,7 @@ declare namespace MobxReactRouter {
   }
 
   export class RouterStore {
+    /** With `syncRouterWithStore`, it has no `listen` and `block` methods */
     history: History;
     location: Location;
     readonly searchParams: URLSearchParams;
@@ -24,6 +25,11 @@ declare namespace MobxReactRouter {
   export interface RouterStore extends Pick<History, 'push' | 'replace' | 'go' | 'back' | 'forward'> { }
 
   export function syncHistoryWithStore(history: History, store: RouterStore): SynchronizedHistory;
+
+  /** The type of the routers made by `createBrowserRouter`, `createHashRouter` and `createMemoryRouter` */
+  export type DataRouter = ReturnType<typeof createMemoryRouter>;
+
+  export function syncRouterWithStore(router: DataRouter, store: RouterStore): UnregisterCallback;
 
   export const RouterStoreContext: React.Context<RouterStore | null>;
   export const RouterStoreProvider: React.Provider<RouterStore | null>;

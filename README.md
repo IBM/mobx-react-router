@@ -21,6 +21,7 @@ Very much inspired by (and copied from) [react-router-redux](https://github.com/
 - ⚡ Compatible with React Router v6 and v7
 - 🪝 React hooks to read the location and navigate
 - 🧭 Route params and query string available from the store
+- 🛣️ Works with `<Router>` and with `createBrowserRouter`
 
 ## Why Use This?
 
@@ -46,6 +47,7 @@ If you're using MobX for state management in your React application, `mobx-react
   - [RouterStore](#routerstore)
   - [syncHistoryWithStore](#synchistorywithstorehistory-store)
   - [SyncedRouter](#syncedrouter)
+  - [syncRouterWithStore](#syncrouterwithstorerouter-store)
   - [React hooks](#react-hooks)
 
 ## Installation
@@ -128,6 +130,31 @@ You can also see a live [example](https://stackblitz.com/edit/github-bje76z-uyn6
 ### HashRouter
 
 Replace `createBrowserHistory` with `createHashHistory` in the example above to use hash routes instead of HTML5 routing. Both come from the `history` package.
+
+### createBrowserRouter
+
+If your app uses `createBrowserRouter`, for example to load data with loaders, call [`syncRouterWithStore`](#syncrouterwithstorerouter-store)
+instead of `syncHistoryWithStore`. You don't need `<SyncedRouter>` or the `history` object:
+
+```js
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider, createBrowserRouter } from 'react-router';
+import { RouterStore, RouterStoreProvider, syncRouterWithStore } from '@ibm/mobx-react-router';
+import App from './App';
+
+const router = createBrowserRouter([{ path: '*', element: <App /> }]);
+const routingStore = new RouterStore();
+syncRouterWithStore(router, routingStore);
+
+createRoot(document.getElementById('root')).render(
+  <RouterStoreProvider value={routingStore}>
+    <RouterProvider router={router} />
+  </RouterStoreProvider>
+);
+```
+
+With React Router 6, import `createBrowserRouter` and `RouterProvider` from `react-router-dom`.
 
 ## Troubleshooting
 
@@ -255,6 +282,30 @@ Renders React Router's `<Router>` and keeps it in sync with the store. It also p
 
 - **`store`** - A `RouterStore` that was passed to `syncHistoryWithStore`
 - **`basename`** (*optional*) - The base URL of the app, as in React Router
+
+### syncRouterWithStore(router, store)
+
+Synchronizes a router made by `createBrowserRouter`, `createHashRouter` or `createMemoryRouter` with a RouterStore.
+
+#### Parameters
+
+- **`router`** - The router that you pass to `<RouterProvider>`
+- **`store`** - An instance of `RouterStore`
+
+#### Returns
+
+A function that un-syncs the store from the router.
+
+The store then works as with `syncHistoryWithStore`, with these differences:
+
+- `location` changes once the loaders of the new route have finished, at the same time as the page. After `push`, don't expect
+  `location` to be up to date on the next line: use a MobX `reaction` or `when`.
+- `store.history` has no `listen` and `block` methods. Use a MobX `reaction` on `store.location`, and the `useBlocker` hook of
+  React Router.
+- If the router has a `basename`, `location.pathname` includes it. You can call `push` and `replace` with or without it.
+
+> **Note:** React Router has no public API to follow a router outside of components, so this function relies on methods that
+> React Router marks as private. They are tested with React Router 6.14.2, 6, 7.0.1 and 7.
 
 ### React hooks
 
