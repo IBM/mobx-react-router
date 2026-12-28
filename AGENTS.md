@@ -15,7 +15,7 @@ This file provides guidance to agents when working with code in this repository.
 
 ## Build
 
-- Webpack builds UMD and ES module bundles with `mobx` and `react` as external dependencies
+- Webpack builds UMD and ES module bundles with `mobx`, `react` and `react-router` as external dependencies
 - Entry point is `index.js` (not src/index.js)
 - `npm run build` creates both the normal and the minified (`MINIFY=true`) builds
 - Library exports as `MobxReactRouter` global

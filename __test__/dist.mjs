@@ -7,13 +7,15 @@ import * as esm from '@ibm/mobx-react-router';
 
 const cjs = createRequire(import.meta.url)('@ibm/mobx-react-router');
 
-for (const { RouterStore, syncHistoryWithStore, useLocation } of [esm, cjs]) {
+for (const { RouterStore, SyncedRouter, syncHistoryWithStore, useLocation } of [esm, cjs]) {
   const store = new RouterStore();
   syncHistoryWithStore(createMemoryHistory(), store);
   store.push('/url-1');
 
   assert.equal(store.location.pathname, '/url-1');
+  assert.deepEqual({ ...store.getParams('/:page') }, { page: 'url-1' });
   assert.equal(typeof useLocation, 'function');
+  assert.equal(typeof SyncedRouter, 'function');
 }
 assert.notEqual(esm.RouterStore, cjs.RouterStore, 'import should load the ES module build');
 

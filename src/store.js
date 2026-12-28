@@ -1,4 +1,5 @@
 import { makeAutoObservable } from 'mobx';
+import { matchRoutes } from 'react-router';
 
 export class RouterStore {
   location = null;
@@ -13,6 +14,16 @@ export class RouterStore {
 
   _updateLocation (newState) {
     this.location = newState;
+  }
+
+  get searchParams () {
+    return new URLSearchParams(this.location?.search);
+  }
+
+  getParams (pattern) {
+    // matchRoutes decodes the params in the same way as <Routes>, unlike matchPath
+    const matches = this.location && matchRoutes([{ path: pattern }], this.location);
+    return matches ? matches[0].params : null;
   }
 
   /*

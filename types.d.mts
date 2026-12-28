@@ -3,6 +3,8 @@ export {
   RouterStore,
   RouterStoreContext,
   RouterStoreProvider,
+  SyncedRouter,
+  SyncedRouterProps,
   SynchronizedHistory,
   syncHistoryWithStore,
   useLocation,

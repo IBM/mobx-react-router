@@ -37,6 +37,9 @@
   "jest": {
     "collectCoverage": true,
     "coverageDirectory": "./__test__/coverage",
+    "setupFiles": [
+      "./__test__/setup.js"
+    ],
     "roots": [
       "__test__"
     ],
