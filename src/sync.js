@@ -14,8 +14,7 @@ export const syncHistoryWithStore = (history, store) => {
 
   const subscribe = (listener) => {
     const onStoreChange = () => {
-      const rawLocation = { ...store.location };
-      listener(rawLocation, history.action);
+      listener(store.location, history.action);
     };
 
     // Listen for changes to location state in store
