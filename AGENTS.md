@@ -10,17 +10,14 @@ This file provides guidance to agents when working with code in this repository.
 
 ## Code Style
 
-- ESLint uses `neostandard` config with custom overrides
-- No space before function parens: `function()` not `function ()`
-- Semicolons required (enforced at warning level)
-- Camelcase not enforced (disabled)
-- `no-return-assign` disabled (allows `return x = y` pattern)
+- ESLint uses the `neostandard` config with semicolons required
+- Space before function parens: `function ()` not `function()`
 
 ## Build
 
-- Webpack builds UMD bundle with `mobx` as external dependency
+- Webpack builds UMD and ES module bundles with `mobx` and `react` as external dependencies
 - Entry point is `index.js` (not src/index.js)
-- Use `MINIFY=1` env var to create minified build
+- `npm run build` creates both the normal and the minified (`MINIFY=true`) builds
 - Library exports as `MobxReactRouter` global
 
 ## MobX Integration
