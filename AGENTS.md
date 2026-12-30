@@ -25,3 +25,4 @@ This file provides guidance to agents when working with code in this repository.
 - RouterStore uses `makeAutoObservable` with `autoBind: true` option
 - Store location updates via private `_updateLocation` method (not direct assignment)
 - `syncHistoryWithStore` adds `subscribe`/`unsubscribe` methods to history object (non-standard history API extension)
+- `syncRouterWithStore` relies on private methods of React Router's data routers (`subscribe`, `navigate`, `createHref`, `basename`): CI runs the tests with several versions of React Router

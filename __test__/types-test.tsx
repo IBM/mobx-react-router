@@ -1,7 +1,7 @@
 // This contains sample code which tests the typings. This code does not run, but it is type-checked
-import { Router } from 'react-router';
+import { Router, RouterProvider, createBrowserRouter, createHashRouter, createMemoryRouter } from 'react-router';
 import { History, Location, createBrowserHistory, createMemoryHistory } from 'history';
-import { RouterStore, SyncedRouter, SynchronizedHistory, syncHistoryWithStore } from '../';
+import { RouterStore, SyncedRouter, SynchronizedHistory, syncHistoryWithStore, syncRouterWithStore } from '../';
 
 import * as React from 'react';
 
@@ -57,4 +57,16 @@ const history: SynchronizedHistory = syncHistoryWithStore(browserHistory, router
   // @ts-expect-error: the pattern has no such param
   routerStore.getParams('/users/:id')?.name;
   const tab: string | null = routerStore.searchParams.get('tab');
+}
+
+{
+  const router = createBrowserRouter([{ path: '/', element: <p>Page</p> }]);
+  const unsubscribe: () => void = syncRouterWithStore(router, routerStore);
+  unsubscribe();
+  { <RouterProvider router={router} /> }
+
+  syncRouterWithStore(createHashRouter([]), routerStore);
+  syncRouterWithStore(createMemoryRouter([]), routerStore);
+  // @ts-expect-error: a history is not a router
+  syncRouterWithStore(browserHistory, routerStore);
 }

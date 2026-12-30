@@ -4,7 +4,7 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 import { createMemoryHistory } from 'history';
-import { Link, Route, Routes, useNavigationType, useParams } from 'react-router';
+import { Route, Routes, useNavigate, useNavigationType, useParams } from 'react-router';
 import { RouterStore, SyncedRouter, syncHistoryWithStore, useRouterStore } from '../index';
 
 const e = React.createElement;
@@ -15,9 +15,14 @@ const User = () => {
   return e('p', null, 'User page');
 };
 
+const Home = () => {
+  const navigate = useNavigate();
+  return e('button', { onClick: () => navigate('/users/2') }, 'Home page');
+};
+
 const App = () => e(Routes, null,
   e(Route, { path: '/users/:id', element: e(User) }),
-  e(Route, { path: '*', element: e(Link, { to: '/users/2' }, 'Home page') })
+  e(Route, { path: '*', element: e(Home) })
 );
 
 beforeEach(() => {
@@ -39,7 +44,7 @@ describe('SyncedRouter', () => {
     expect(container.textContent).toBe('Home page');
   });
 
-  it('updates the store when a link is clicked', () => {
+  it('updates the store when React Router navigates', () => {
     const { getByText } = render(e(SyncedRouter, { store }, e(App)));
     act(() => { getByText('Home page').click(); });
     expect(store.location.pathname).toBe('/users/2');
